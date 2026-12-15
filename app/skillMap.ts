@@ -9,6 +9,7 @@ export const skills = {
     quiz: "我把题目按模块收在一起。做错一道，先就地看解析，下次还能从错题里找到它。"
   }},
   ai: { name: "AI 工作流", works: {
+    video: "做视频问答时，我把回答拆成一句句可以核对的结论。引用不对，只给这一句补一次材料，再审一次。",
     focus: "做到一半又想起别的事，我让模型先判断这个念头跟手头的任务有没有关系。要不要暂停，由使用的人决定。进度存在 SQLite 里，回来还能接着做。",
     aybot: "做毕业设计时，我把找资料和写回答分成两个节点。回答偏了，就能回头看是漏了资料，还是拿到了资料却没用好。"
   }},
@@ -41,6 +42,11 @@ type Entry = { title: string; status: string; process: string[]; cover?: string;
 const photo = (file: string) => "./photos/evidence/" + file;
 
 export const entries: Record<ProjectId, Entry> = {
+  video: {title:"Video Evidence Agent", cover:"./photos/ch2.webp", status:"可运行的后端初版 · 人工样例", process:[
+    "把语音和画面文字整理为带时间范围的片段。",
+    "按问题类型检索证据，引用时只接受存在的编号。",
+    "逐条审核，只修复有问题的结论。"
+  ]},
   focus: {title:"FocusFlow", status:"网页版工作台已上线", cover:photo("focus-web-active.png"), source:"FocusFlow 网页工作台 · 示例操作截图",
     process:["写下一件事，点「出发咯」。第一步可以改，草稿会自动保存。","先去做别的事也可以。原来的步骤和提示留在待接回，子任务可以从任务树里找。","做完以后，回看已经推进的小步、自己记下的分神原因，以及下次想试的办法。"],
     frames:[

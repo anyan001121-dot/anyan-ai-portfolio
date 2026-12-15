@@ -2,6 +2,11 @@
 import type { Project } from "./projects";
 
 export default function ExhibitArt({ project }: { project: Project }) {
+  if (project.id === "video") return <div className="va-cover" aria-hidden="true">
+    <strong>视频里，<br/>真的说过吗？</strong>
+    <div className="va-film">{Array.from({length:76},(_,i)=><i key={i} style={{height:(9+Math.abs(Math.sin(.15*i)*Math.cos(.53*i))*89)+"%"}}/>)}
+      <b>01:00</b></div>
+  </div>;
   if (project.preview === "focusflow") return <div className="focus-art flat-focus" aria-hidden="true">
     <p>开始不了，<br />先做一小步。</p>
     <img src="./photos/project-flat-v1/focusflow.png" width="1448" height="1086" alt="" loading="lazy" decoding="async" />

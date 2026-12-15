@@ -1,7 +1,5 @@
 "use client";
 
-/* eslint-disable @next/next/no-img-element */
-
 import { useEffect, useLayoutEffect, useRef, useState, type CSSProperties } from "react";
 import { createPortal } from "react-dom";
 import ImpactHero from "./ImpactHero";
@@ -134,12 +132,12 @@ class TextScramble {
 type ProjectGroup = "ai" | "data";
 
 export default function Home() {
-  const [introLifted, setIntroLifted] = useState(true);
   const [identityOpen, setIdentityOpen] = useState(false);
   const [particlesReady, setParticlesReady] = useState(false);
   const [projectGroup, setProjectGroup] = useState<ProjectGroup | "all">("all");
   const [surprise, setSurprise] = useState(0);
   const [scrollProgress, setScrollProgress] = useState(0);
+  const [pastHero, setPastHero] = useState(false);
   const [activeSection, setActiveSection] = useState("");
   const [activeIdentityCategory, setActiveIdentityCategory] = useState<IdentityCategory | null>(null);
   const glyphCanvasRef = useRef<HTMLCanvasElement>(null);
@@ -726,6 +724,7 @@ export default function Home() {
       frame = 0;
       const available = document.documentElement.scrollHeight - window.innerHeight;
       setScrollProgress(available > 0 ? Math.min(100, (window.scrollY / available) * 100) : 0);
+      setPastHero(window.scrollY > window.innerHeight*.22);
       const marker = Math.max(80, window.innerHeight * 0.35);
       const visible = sections.find((section) => {
         const bounds = section.getBoundingClientRect();
@@ -798,21 +797,22 @@ export default function Home() {
 
   return (
     <main className="site photos-on">
-      {/* The hero already has the big cartoon; the guide joins from the work section on. */}
-      <StudioGuide section={activeSection === "skills" ? "work" : activeSection === "contact" ? "about" : activeSection || "top"} hidden={!introLifted || !activeSection || activeSection === "top" || activeSection === "skills"} onSurprise={() => { setSurprise((v) => v + 1); document.getElementById("work")?.scrollIntoView({ behavior: "smooth" }); }} />
+      {/* Hand the projector character to the floating guide once the visitor scrolls. */}
+      <StudioGuide section={activeSection === "skills" ? "work" : activeSection === "contact" ? "about" : activeSection || "top"} hidden={!activeSection || !pastHero || activeSection === "skills"} onSurprise={() => { setSurprise((v) => v + 1); document.getElementById("work")?.scrollIntoView({ behavior: "smooth" }); }} />
       {/* Native dialogs live above every z-index; keep the cursor in that same top layer. */}
       {cursorHost ? createPortal(cursor, cursorHost) : cursor}
       <header className={`topbar${!activeSection || activeSection === "top" ? " is-over-poster" : ""}`}>
         <span className="scroll-progress" style={{ "--scroll-progress": `${scrollProgress}%` } as CSSProperties} aria-hidden="true" />
-        <a className="wordmark magnetic" href="#top" aria-label="返回首页">AY<span>·</span></a>
+        <a className="wordmark magnetic" href="#top" aria-label="返回首页">AY<span>.</span></a>
         <nav aria-label="页面导航">
           {([["top", "首页"], ["self", "关于"], ["work", "项目"], ["skills", "能力"], ["contact", "联系"]] as const).map(([id, label]) => (
             <a key={id} className={(activeSection === id || (id === "self" && activeSection === "about") ? "active " : "") + "magnetic"} href={`#${id}`}>{label}</a>
           ))}
         </nav>
+        <a className="ay-github" href="https://github.com/anyan001121-dot" target="_blank" rel="noreferrer"><svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true"><path d="M12 .7A11.55 11.55 0 0 0 8.35 23.2c.57.1.78-.24.78-.55v-2.14c-3.18.69-3.85-1.36-3.85-1.36-.52-1.33-1.27-1.68-1.27-1.68-1.04-.72.08-.7.08-.7 1.15.09 1.76 1.19 1.76 1.19 1.02 1.77 2.68 1.26 3.34.96.1-.75.4-1.26.74-1.55-2.54-.29-5.22-1.28-5.22-5.71 0-1.26.45-2.28 1.19-3.09-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.18 1.18a10.94 10.94 0 0 1 5.79 0c2.21-1.49 3.18-1.18 3.18-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.83 1.19 3.09 0 4.44-2.68 5.42-5.23 5.71.41.36.78 1.06.78 2.14v3.14c0 .31.2.65.78.55A11.55 11.55 0 0 0 12 .7Z"/></svg>GitHub <span>↗</span></a>
       </header>
 
-      <ImpactHero onIntroCompleteChange={setIntroLifted} />
+      <ImpactHero guideOut={pastHero} />
 
       <section className="self-map section interactive-section" id="self">
         <span className="section-pointer-glow" aria-hidden="true" />

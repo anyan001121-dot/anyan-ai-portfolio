@@ -1,4 +1,4 @@
-export type ProjectId = "focus" | "quiz" | "aybot" | "qar" | "ev" | "movie" | "olist" | "thesis" | "mood";
+export type ProjectId = "focus" | "quiz" | "aybot" | "qar" | "ev" | "movie" | "olist" | "thesis" | "mood" | "video";
 
 export type Project = {
   id: ProjectId;
@@ -342,5 +342,50 @@ export const projects: Project[] = [
     url: "https://github.com/anyan001121-dot/mood-diary-app",
     liveUrl: "https://anyan001121-dot.github.io/mood-diary-app/",
     linkLabel: "体验心情日记",
+  },
+  {
+    id: "video", year: "2026", title: "Video Evidence Agent", subtitle: "视频证据检索与分析后端",
+    preview: "video", tone: "video", url: "https://github.com/anyan001121-dot/video-evidence-agent",
+    stage: "v0.1 · 可本地运行的后端，真实视频效果待评测",
+    tags: ["Python", "FastAPI", "LangGraph", "Celery", "PostgreSQL"],
+    metric: "1", metricLabel: "每条未通过的结论最多补证一次",
+    lead: "AI 总结里的这句话，视频里真的说过吗？点开时间戳，就能对照当时的转写或画面文字。",
+    brief: {
+      role: "视频分析工作流与后端开发，使用 AI 辅助编程",
+      result: "逐条核对结论，保留原文与时间范围。任务中断后可从检查点恢复。",
+      method: "按问题选择检索策略，用原文、数字和模型逐条核对引用。",
+      why: "只给未通过的结论补一次证据，仍然缺乏依据就不列入已确认结果。"
+    },
+    contribution: "设计分析任务、证据引用与失败恢复流程，用 FastAPI 提供接口，用 LangGraph 编排分析步骤。",
+    decision: {
+      title: "一句话没依据，需要重跑整段视频吗？",
+      detail: "保留已通过的结论，只对有疑问的部分补充材料并重新审核一次。这样既能控制调用次数，又能让读者看到哪些结论需要谨慎对待。",
+      basis: "重试会读取已经写入数据库的节点结果，沿用之前的调用预算。"
+    },
+    evidence: {
+      summary: "仓库提供离线演示、接口测试和评测计划。页面示例取自人工编写的课程片段。",
+      items: [
+        {label:"可复现范围",text:"离线模式直接摘录原文。6 个合成用例检查检索和路由，不代表真实视频准确率。"},
+        {label:"引用边界",text:"能找到原文只说明来源可查。转写、文字识别和模型审核都可能出错。"},
+        {label:"运行条件",text:"真实视频需要配置转写和模型服务。当前页面仅演示如何核对摘录，不上传视频或调用模型。"}
+      ],
+      next:"下一步用真实视频分别测量检索召回、引用准确性和补证带来的变化。",
+      links:[
+        {label:"课程样例",url:"https://github.com/anyan001121-dot/video-evidence-agent/blob/main/examples/course.json"},
+        {label:"架构取舍",url:"https://github.com/anyan001121-dot/video-evidence-agent/blob/main/docs/architecture.md"},
+        {label:"评测计划",url:"https://github.com/anyan001121-dot/video-evidence-agent/blob/main/docs/evaluation.md"}
+      ]
+    },
+    star:{
+      situation:"在长视频里找一句话，往往得来回拖动进度条。看到一段 AI 总结，也很难分清哪一句来自视频，哪一句是模型的推断。",
+      task:"让每条结论都能回到具体时间和原文。分析中断时，尽量保留已经做完的工作。",
+      action:"把转写和画面文字整理为有时间范围的证据。局部问题按关键词检索，全局总结逐章处理，比较问题拆成多个查询再合并排序。每条结论单独检查来源，只有未通过的部分进入补证。",
+      result:"后端支持上传视频、导入带时间的文本、检索与问答。离线运行可检查引用和任务恢复流程，真实视频的质量与吞吐量还需要进一步测量。"
+    },
+    steps:[
+      {label:"整理素材",description:"接收视频或时间片段，为原始证据分配稳定的编号。"},
+      {label:"按任务找原文",description:"例如比较栈和队列，需要分别寻找两者的规则。系统合并结果，再把编号交给后续步骤。"},
+      {label:"核对与恢复",description:"拒绝未知编号，核对原文与数字。重试时从数据库读回已完成的结果。"}
+    ]
   },
 ];

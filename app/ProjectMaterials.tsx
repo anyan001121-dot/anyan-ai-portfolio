@@ -3,12 +3,14 @@
 import { useState } from "react";
 import type { Project } from "./projects";
 import { entries } from "./skillMap";
+import VideoDemo from "./VideoDemo";
 import ExhibitArt from "./ProjectArtwork";
 
 type Props = { project: Project; frame?: number; onSelect?: (index: number) => void };
 
 export default function ProjectMaterials({ project, frame, onSelect }: Props) {
   const [localFrame, setLocalFrame] = useState(0);
+  if(project.id==="video") return <VideoDemo/>;
   const item = entries[project.id];
   const index = frame ?? localFrame;
   const frames = item.frames;

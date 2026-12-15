@@ -58,7 +58,7 @@ export default function SkillExhibit({ projects, onOpen }: { projects: Project[]
     url.searchParams.set("project", next.project);
     if (next.frame) url.searchParams.set("frame", String(entries[next.project].frames?.[next.frame]?.linkPage ?? next.frame + 1));
     else url.searchParams.delete("frame");
-    window.history.pushState(null, "", url);
+    if (window.location.protocol !== "file:") window.history.pushState(null, "", url);
     setChoice(next);
   }
 

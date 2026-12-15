@@ -1,47 +1,43 @@
-# 安颜｜AI 产品与数据作品集
+# 安颜的放映室
 
-一个围绕 AI 产品原型、数据建模与个人表达构建的交互式作品集。
+个人主页的 D 版。首页用 Three.js 绘制放映机和小安，项目区展示 4 个精选作品和 6 个其他项目。主站沿用原有的项目详情、个人关键词、能力地图、旅行照片和联系区。
 
-## Selected Work
+## 本地预览与构建
 
-- **FocusFlow**：面向执行功能与任务启动困难的 AI 助手，包含 Brain Dump、任务拆解、专注计时、中断暂存和断点恢复。
-- **心情日记**：情绪花园与主动关怀产品，包含记录、即时关怀、反馈记忆及可选的“小萤”AI 陪聊；作品区展示发布版的花园入口、记录回执与三步补充界面，并链接至在线应用。
-- **AYBot**：基于 LangChain、Coze 与 RAG 的知识检索助手，先召回相关材料，再结合可追溯的上下文回答问题。
-- **QAR 航空安全模型**：PCA、随机森林、LOF 与 SVM 组合的飞行安全预警研究。
-- **新能源汽车与双碳**：长三角数学建模二等奖项目，使用 GM(1,1)、回归与岭回归分析市场增长和双碳目标。
-
-## Interaction
-
-- 橙色海报首屏、描边真人照片与卡通人像切换
-- 可跳过、可重播的开幕动画；首次会话播放，并尊重减少动态效果设置
-- 小人问候互动，移动端支持点按
-- Canvas 像素采样生成的“我”字关键词粒子
-- 乱码解码文字、磁性光标与坐标 HUD
-- 轻量人像视差与摄影拼贴
-- Mac 窗口式产品原型和 RAG 流程预览
-
-## Local Development
+使用 Node.js 22.13 或更高版本，在项目目录安装锁定的依赖，再启动与 GitHub Pages 相同的入口。
 
 ```bash
-npm install
-npm run dev
+npm ci
+npx vite --config vite.github-pages.config.ts
 ```
 
-构建 GitHub Pages 静态版本：
+构建和检查可分别执行以下命令。
 
 ```bash
 npm run build:pages
+npm run lint
+npx tsc --noEmit --incremental false
+node scripts/preview.mjs
 ```
 
-推送到 `main` 分支后，GitHub Actions 会自动构建并发布网站。
+- GitHub Pages 静态文件在 `pages-dist/`，线上路径前缀为 `/anyan-ai-portfolio/`。
+- 离线版在 `outputs/AnYan.html`，可直接在浏览器打开。它把脚本、样式和图片打包在一起，因此文件比线上首屏大。外部应用和 GitHub 链接需要联网。
+- 仓库保留原本的 GitHub Actions 配置。推送到 main 会触发发布。
 
-## Interactive studio redesign
+## 放映机
 
-The orange portrait opening leads into an editorial project playground with three featured exhibits (FocusFlow, Mood Diary and MathorCup) and a smaller archive of the remaining six projects. Category filters keep all nine projects reachable. A native dialog opens each case with its original evidence, result-first narrative chapters, process notes and source links.
+首次直接访问时静音播放约 3.65 秒。光圈打开后依次出现万神殿穹顶、冬日海岸和挥手的小安。随时可以滚动、按 Esc 或点「跳过开场」。同一标签页再次访问、使用页面锚点或启用减少动态效果时，直接显示首屏。
 
-- **Thinking workbench**: four keyboard-accessible steps connect methods to concrete project examples.
-- **Off screen**: five travel photographs can be turned over and browsed with previous/next controls; interest buttons reveal debate, music, games and art notes.
-- **Little guide**: click to open section navigation, choose a project, high-five or minimize. Dragging repositions the character without accidentally opening the menu. The menu returns to a safe corner when opened.
-- **Accessibility**: native modal focus containment and Escape; focus restoration; arrow-key tab navigation; reduced-motion CSS; mobile tap equivalents.
+- 横向拖动观察机身，松手回正。点旋钮、橘色按键或下方箭头换台。键盘聚焦放映机后可用左右方向键。
+- 点屏幕或频道名打开内容。四个频道依次通往关于、Video Evidence Agent、FocusFlow 和旅行相册。
+- 浏览器支持 WebGL 2 时实时渲染。如果不支持，使用模型渲染出的静态图，保留频道与项目入口。
+- 下滚后右下角的小安使用同一模型的静帧。可以拖动、收起、导航或随机选一个项目。
 
-Project content lives in `app/projects.ts`; the new sections in `app/StudioSections.tsx` and their styles in `app/Studio.css`. The existing portrait opening and keyword particle identity map are retained.
+建模代码在 `app/projector.ts`、`app/model-kit.ts`、`app/xiao-an.ts`。首屏布局和指针交互在 `app/ImpactHero.tsx` 和 `app/ImpactHero.css`。模型由代码生成，不依赖外部建模服务。旧版文字片头未接入新版页面。
+
+## 作品与示例
+
+- 精选顺序为 Video Evidence Agent、FocusFlow、Olist 和 QAR。项目资料在 `app/projects.ts`，分类顺序在 `app/StudioSections.tsx`。
+- [Video Evidence Agent](https://github.com/anyan001121-dot/video-evidence-agent) 为可本地运行的后端初版。首页和作品区的例子使用 [examples/course.json](https://github.com/anyan001121-dot/video-evidence-agent/blob/main/examples/course.json) 中的 6 段人工编写文本。副本在 `app/course.json`。
+- `app/VideoDemo.tsx` 把 4 个问题关联到 6 段原文，选择时间戳可以查看 ASR 或 OCR 摘录。演示无需模型密钥，不接收上传，也不提供真实视频的准确率结论。
+- 旅行照片和原项目插画来自本作品集。第三方依赖的许可证见各依赖包。

@@ -1,110 +1,153 @@
 "use client";
-
 /* eslint-disable @next/next/no-img-element */
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type PointerEvent } from "react";
-import { createPortal } from "react-dom";
-import SiteIntro from "./SiteIntro";
-import { Odometer } from "./Evidence";
+import { useEffect, useRef, useState, type PointerEvent } from "react";
+import type { Player } from "./projector";
+import { projects } from "./projects";
 import "./ImpactHero.css";
 
-// The 8s opening reel (SiteIntro) plays once per tab session and hands off onto this poster.
-const INTRO_KEY = "anyan-reel-intro-v1";
-
-export default function ImpactHero({ onIntroCompleteChange }: { onIntroCompleteChange: (complete: boolean) => void }) {
-  const [reel, setReel] = useState<"gate" | "play" | null>(null);
-  const [handoff, setHandoff] = useState(false);
-  const [rollKey, setRollKey] = useState(0); // re-rolls the evidence numbers once the reel hands off
-  const stageRef = useRef<HTMLDivElement>(null);
-  const nameRef = useRef<HTMLHeadingElement>(null);
-  const handoffTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const playing = reel !== null;
-
-  const finishIntro = useCallback(() => {
-    setReel(null);
-    onIntroCompleteChange(true);
-    try { sessionStorage.setItem(INTRO_KEY, "seen"); } catch { /* Storage is optional. */ }
-    // The reel ends on this exact poster; the portrait and copy then step in.
-    setHandoff(true);
-    setRollKey((k) => k + 1);
-    if (handoffTimer.current) clearTimeout(handoffTimer.current);
-    handoffTimer.current = setTimeout(() => setHandoff(false), 1300);
-  }, [onIntroCompleteChange]);
-
-  // Replay is itself a click, so the reel can skip the gate and start with sound.
-  const playIntro = useCallback(() => {
-    setReel("play");
-    onIntroCompleteChange(false);
-  }, [onIntroCompleteChange]);
-
-  // Decide before the first paint, so the poster never flashes ahead of the gate.
-  useLayoutEffect(() => {
-    let seen = false;
-    try { seen = sessionStorage.getItem(INTRO_KEY) === "seen"; } catch { /* Storage is optional. */ }
-    const deepLink = window.location.hash !== "" && window.location.hash !== "#top";
-    if (seen || deepLink) return;
-    // eslint-disable-next-line react-hooks/set-state-in-effect -- reads sessionStorage, which only exists on the client
-    setReel("gate");
-    onIntroCompleteChange(false);
-  }, [onIntroCompleteChange]);
-
-  useEffect(() => () => {
-    if (handoffTimer.current) clearTimeout(handoffTimer.current);
-  }, []);
-
-  const heroName = useCallback(() => nameRef.current, []);
-
-  // Depth parallax: each layer reads the pointer offset (-0.5…0.5) at its own depth in CSS.
-  const moveDepth = (event: PointerEvent<HTMLDivElement>) => {
-    if (playing || event.pointerType !== "mouse" || window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
-    const bounds = event.currentTarget.getBoundingClientRect();
-    event.currentTarget.style.setProperty("--px", ((event.clientX - bounds.left) / bounds.width - 0.5).toFixed(3));
-    event.currentTarget.style.setProperty("--py", ((event.clientY - bounds.top) / bounds.height - 0.5).toFixed(3));
-  };
-
-  // The evidence strip opens project files that live in the work section.
-  const openProject = (index: number) => window.dispatchEvent(new CustomEvent("open-project", { detail: index }));
-
-  return (
-    <section id="top" className={`impact-hero${playing ? " is-reeling" : handoff ? " is-handoff" : ""}`} data-portrait="cartoon" aria-label="安颜的个人主页">
-      <div
-        className="impact-stage"
-        ref={stageRef}
-        onPointerMove={moveDepth}
-        onPointerLeave={() => {
-          stageRef.current?.style.setProperty("--px", "0");
-          stageRef.current?.style.setProperty("--py", "0");
-        }}
-      >
-        <h1 className="impact-name" ref={nameRef} aria-label="安颜 · Yan An"><span>安</span><span>颜</span></h1>
-        <figure className="impact-portrait">
-          <div className="impact-portrait-motion">
-            <img className="impact-cartoon" src="./photos/portrait-cartoon-simple.webp" width="1207" height="1303" fetchPriority="high" alt="安颜的卡通形象：挥手打招呼的小安" />
-          </div>
-        </figure>
-        <div className="impact-copy">
-          <p className="impact-eyebrow">STATISTICS × AI PRODUCT</p>
-          <p className="impact-statement">研究数据，<br />也做产品。</p>
-          <a className="impact-contact" href="mailto:anyan001121@gmail.com">联系我 ↗</a>
+const stations=[
+  {label:"小安的放映室",target:"self",title:"关于安颜"},
+  {label:"Video Evidence",target:"video",title:"查看视频证据项目"},
+  {label:"FocusFlow",target:"focus",title:"查看 FocusFlow"},
+  {label:"冬日海岸",target:"about",title:"翻看旅行照片"}
+];
+const stills=["./photos/ch1.webp","./photos/ch2.webp","./photos/ch3.webp","./photos/ch4.webp"];
+const introKey="ay-projector-v1";
+function open(id:string){
+  const n=projects.findIndex(p=>p.id===id);
+  if(n>=0)window.dispatchEvent(new CustomEvent("open-project",{detail:n}));
+  else window.location.hash=id;
+}
+function Signature(){
+  return <svg className="ay-signature" viewBox="0 0 230 114" fill="none" stroke="currentColor" strokeWidth="4.3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <path d="M4 23C8 8 19 10 18 42S26 62 32 54Q48 34 57 10C44 40 30 94 13 100C-1 104 9 74 66 44"/>
+    <path d="M71 52C73 37 53 53 51 66S67 61 74 46C65 78 79 65 88 46L83 66C98 41 110 36 103 55S109 67 124 55"/>
+    <path d="M118 79C128 61 160 4 168 14C172 19 153 85 168 72M122 59Q144 49 177 46M179 67L188 43L183 61C205 35 210 42 204 55S209 63 225 48" />
+    <path d="M55 92Q123 77 218 82Q121 85 109 96" strokeWidth="3.1"/>
+  </svg>;
+}
+function Arrow({left=false}:{left?:boolean}){
+  return <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true" style={{transform:left?"rotate(180deg)":undefined}}><path d="M4 12h16M13 5l7 7-7 7"/></svg>;
+}
+export default function ImpactHero({guideOut}:{guideOut:boolean}) {
+  const canvas=useRef<HTMLCanvasElement>(null),player=useRef<Player|null>(null);
+  const channel=useRef(0),[index,setIndex]=useState(0);
+  const [mode,setMode]=useState<"loading"|"ready"|"poster">("loading");
+  const [running,setRunning]=useState(false),[still,setStill]=useState(0);
+  const [reduced,setReduced]=useState(false);
+  const timer=useRef<number[]>([]);
+  const drag=useRef({x:0,y:0,id:-1,moved:false});
+  function stop(){
+    timer.current.forEach(id=>clearTimeout(id));timer.current.length=0;
+    player.current?.skip();setRunning(false);setStill(0);
+  }
+  useEffect(()=>{
+    const node=canvas.current!;
+    const mq=window.matchMedia("(prefers-reduced-motion: reduce)");
+    let mounted=true;
+    function preference(){setReduced(mq.matches);if(mq.matches)stop();}
+    const escape=(event:KeyboardEvent)=>{if(event.key==="Escape")stop();};
+    function scroll(){if(window.scrollY>80)stop();}
+    const fallback=()=>{if(mounted){player.current?.dispose();player.current=null;setMode("poster");setRunning(false);}};
+    async function init(){
+      setReduced(mq.matches);
+      try{
+        const {mountProjector}=await import("./projector");
+        if(!mounted)return;
+        let seen=false;
+        try{seen=sessionStorage.getItem(introKey)==="seen";}catch{ /* Storage is optional. */ }
+        const auto=!mq.matches&&!seen&&!location.hash&&window.scrollY<30&&channel.current===0&&!document.querySelector("dialog[open]");
+        player.current=mountProjector(node,auto,mq.matches,()=>setRunning(false),fallback);
+        if(channel.current)player.current.choose(channel.current);
+        setRunning(auto);setMode("ready");
+        if(auto){try{sessionStorage.setItem(introKey,"seen");}catch{ /* Storage is optional. */ }}
+      }catch{fallback();}
+    }
+    void init();
+    window.addEventListener("keydown",escape);
+    window.addEventListener("scroll",scroll,{passive:true});mq.addEventListener("change",preference);
+    const timers=timer.current;
+    return ()=>{
+      mounted=false;timers.forEach(id=>clearTimeout(id));player.current?.dispose();player.current=null;
+      window.removeEventListener("keydown",escape);window.removeEventListener("scroll",scroll);mq.removeEventListener("change",preference);
+    };
+  },[]);
+  useEffect(()=>{
+    player.current?.guide(guideOut && !reduced);
+  },[guideOut,mode,reduced]);
+  function choose(i:number){
+    stop();
+    channel.current=(i+stations.length)%stations.length;
+    setIndex(channel.current);player.current?.choose(channel.current);
+  }
+  function replay(){
+    if(running){stop();return;}
+    choose(0);setRunning(true);
+    if(window.scrollY>5)window.scrollTo({top:0,behavior:"instant"});
+    if(player.current)player.current.replay();
+    else {
+      setStill(5);
+      timer.current.push(window.setTimeout(()=>setStill(4),1040),window.setTimeout(stop,2170));
+    }
+  }
+  function down(e:PointerEvent<HTMLButtonElement>){
+    if(e.button!==0||!e.isPrimary)return;
+    stop();drag.current={x:e.clientX,y:e.clientY,id:e.pointerId,moved:false};
+    e.currentTarget.setPointerCapture(e.pointerId);
+  }
+  function move(e:PointerEvent<HTMLButtonElement>){
+    if(drag.current.id!==e.pointerId)return;
+    const dx=e.clientX-drag.current.x,dy=e.clientY-drag.current.y;
+    if(Math.abs(dx)+Math.abs(dy)>5)drag.current.moved=true;
+    if(drag.current.moved&&!reduced)player.current?.pose(Math.max(-.94,Math.min(1.48,dx*.009)),Math.max(-.42,Math.min(.48,dy*.005)));
+  }
+  function release(){drag.current.id=-1;player.current?.pose(0,0);}
+  return <section id="top" className="impact-hero" aria-label="安颜的个人主页">
+    <div className="ay-stage">
+      <div className="ay-type">
+        <p className="ay-greet">嗨，我是<svg width="42" height="36" viewBox="0 0 42 36" aria-hidden="true"><path d="M6 22 5 6M16 23 25 7M22 30 38 25" stroke="#f36a38" strokeWidth="4.5" strokeLinecap="round"/></svg></p>
+        <h1 aria-label="安颜 Yan An">安颜<Signature/></h1>
+        <div className="ay-actions">
+          <a href="#work" className="ay-work">看我的作品 <Arrow/></a>
+          {!reduced&&<button type="button" className="ay-replay" onClick={replay} disabled={mode==="loading"}>
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{running?<path d="M6 6l9 6-9 6zM18 6v12"/>:<path d="M4 11a8 8 0 1 1 1.8 6M4 5v6h6"/>}</svg>{running?"跳过开场":"重播开场"}</button>}
         </div>
-        <a className="impact-switch" href="#work" aria-label="看我的作品">
-          <small>MY WORK</small><strong>我的作品</strong><span aria-hidden="true">↘</span>
-        </a>
-        <p className="impact-caption"><span>01 / XIAO AN</span><span>PORTFOLIO · 2026</span></p>
       </div>
-      <div className="impact-foot">
-        <div className="impact-evidence" key={rollKey}>
-          <em>Ideas into things.</em>
-          <button type="button" onClick={() => openProject(3)} aria-label="MathorCup 全国二等奖，打开 QAR 航空安全模型项目">
-            <strong>全国二等奖</strong><small>MATHORCUP 数学建模 ↗</small>
+      <div className="ay-machine" data-mode={mode}>
+        <div className="ay-shadow"/>
+        <button type="button" className="ay-viewport" aria-label={mode==="ready"?"拖动查看放映机，点按旋钮或按左右键换台，点击屏幕进入"+stations[index].title:"查看"+stations[index].title}
+          onPointerDown={down} onPointerMove={move} onPointerUp={release} onPointerCancel={release} onLostPointerCapture={release}
+          onKeyDown={e=>{if(e.key==="ArrowLeft"||e.key==="ArrowRight"){e.preventDefault();choose(index+(e.key==="ArrowRight"?1:-1));}}}
+          onClick={e=>{
+            if(e.detail&&drag.current.moved)return;
+            stop();
+            if(e.detail&&player.current){
+              const b=e.currentTarget.getBoundingClientRect();
+              const part=player.current.pick(2*(e.clientX-b.left)/b.width-1,1-2*(e.clientY-b.top)/b.height);
+              if(part==="dial"){choose(index+1);return;}
+              if(part==="body"&&(e.clientX-b.left)/b.width>.59){choose(index+1);return;}
+            }
+            open(stations[index].target);
+          }}>
+          {mode!=="ready"&&<img className="ay-poster" src={still===5?"./photos/ch5.webp":still===4?stills[3]:stills[index]} alt="" fetchPriority="high"/>}
+          <canvas ref={canvas} aria-hidden="true"/>
+        </button>
+        {mode==="ready"&&!reduced&&<span className="ay-drag" aria-hidden="true"><svg width="51" height="26" viewBox="0 0 51 26" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round"><path d="M49 4C29 20 24 5 33 4C45 4 32 28 4 16M11 12 3 16 8 23"/></svg>拖动看看</span>}
+        <div className="ay-tuner" role="group" aria-label="放映机频道">
+          <button type="button" aria-label="上一频道" onClick={()=>choose(index-1)}><Arrow left/></button>
+          <button type="button" className="ay-channel" onClick={()=>{stop();open(stations[index].target);}} aria-live="polite">
+            <small>CH.0{index+1}</small> {stations[index].label} <span>↗</span>
           </button>
-          <button type="button" onClick={() => openProject(6)} aria-label="Olist 差评预警命中率为基线 2.43 倍，打开项目">
-            <strong><Odometer value="2.43×" /></strong><small>OLIST 差评预警 / 基线 ↗</small>
-          </button>
-          <a href="#work"><strong><Odometer value="09" /></strong><small>个项目 · 进入作品 ↓</small></a>
+          <button type="button" aria-label="下一频道" onClick={()=>choose(index+1)}><Arrow/></button>
         </div>
-        <button type="button" onClick={playIntro} disabled={playing} className="impact-replay">重播开场 ↗</button>
       </div>
-      {reel && createPortal(<SiteIntro key={reel} startPlaying={reel === "play"} heroName={heroName} onDone={finishIntro} />, document.body)}
-    </section>
-  );
+    </div>
+    <button className="ay-latest" type="button" onClick={()=>{stop();open("video");}}>
+      <span className="ay-feature"><i/>最新项目</span>
+      <strong>Video Evidence Agent</strong>
+      <span className="ay-sound" aria-hidden="true">{Array.from({length:53},(_,i)=><i key={i} style={{height:Math.round(4+31*Math.abs(Math.sin(.22*i)*Math.cos(.73*i)))}}/>)}</span>
+      <span className="ay-question">AI 总结里的这句话，视频里真的说过吗？</span>
+      <span className="ay-test">试试溯源 <Arrow/></span>
+    </button>
+  </section>;
 }
