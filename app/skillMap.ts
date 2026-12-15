@@ -4,17 +4,17 @@ type Skill = { name: string; works: Partial<Record<ProjectId, string>> };
 
 export const skills = {
   product: { name: "产品设计", works: {
-    focus: "面试、简历、论文一起挤过来的时候，先做哪一件？我把选择放在第一步。选好以后，屏幕上只留眼前要做的事，和做到哪里算完成。",
+    focus: "面试、简历、论文同时挤在桌面上时，最消耗能量的往往不是“做”，而是“选”。我在产品第一步强制设计了“单点锁定”：一旦选定，其余待办全部退场，屏幕上只留下眼前的唯一动作，以及“做到哪里算完成”的清晰边界。用界面的克制，去对抗人的精神内耗。",
     mood: "有些日子只想记一下心情。在花园点一下「不错」，这条心情就记好了。想多说一点，再去选强度、勾原因，或者写句话。",
     quiz: "我把题目按模块收在一起。做错一道，先就地看解析，下次还能从错题里找到它。"
   }},
   ai: { name: "AI 工作流", works: {
     video: "做视频问答时，我把回答拆成一句句可以核对的结论。引用不对，只给这一句补一次材料，再审一次。",
-    focus: "做到一半又想起别的事，我让模型先判断这个念头跟手头的任务有没有关系。要不要暂停，由使用的人决定。进度存在 SQLite 里，回来还能接着做。",
+    focus: "做到一半又想起别的事，我让模型先判断这个念头跟手头的任务有没有关系。要不要暂停，由使用的人决定。网页版用 LocalStorage 留住草稿，回来还能接着做。",
     aybot: "做毕业设计时，我把找资料和写回答分成两个节点。回答偏了，就能回头看是漏了资料，还是拿到了资料却没用好。"
   }},
   data: { name: "数据分析", works: {
-    olist: "一张订单可能有好几件商品，直接连表会把钱算重。我先把每单的金额加起来，再去看这单什么时候送到、买家给了几星。",
+    thesis: "我整理了 3,808 名参与者的临床与生活方式数据，比较血糖和 HDL 在不同人群中的分布，再检查 BMI 等变量之间的相关性。",
     qar: "团队里我负责分析代码和图表。把飞行数据按机场、飞行阶段和超限类型分开看，比只看一个异常总数更容易找到要检查的地方。",
     ev: "市场销量、能源消费和碳排放来自不同的数据表。我参与收集资料，先对齐各项指标的口径，再用 Python 分析和画图。"
   }},
@@ -50,7 +50,7 @@ export const entries: Record<ProjectId, Entry> = {
   focus: {title:"FocusFlow", status:"网页版工作台已上线", cover:photo("focus-web-active.png"), source:"FocusFlow 网页工作台 · 示例操作截图",
     process:["写下一件事，点「出发咯」。第一步可以改，草稿会自动保存。","先去做别的事也可以。原来的步骤和提示留在待接回，子任务可以从任务树里找。","做完以后，回看已经推进的小步、自己记下的分神原因，以及下次想试的办法。"],
     frames:[
-      {linkPage:1,label:"写下任务", image:photo("focus-web-entry.png"), caption:"写下眼前这件事，点「出发咯」看看第一步，也可以先存到待接回。"},
+      {linkPage:1,label:"写下任务", image:photo("focus-web-entry.png"), caption:"写下眼前这件让你犹豫的事，点一下「出发咯」，让 AI 帮你拆出无痛的第一步；如果还没准备好，也可以先存进「待接回」抽屉。"},
       {linkPage:2,label:"三栏工作台", image:photo("focus-web-active.png"), caption:"左边找任务，中间做眼前一步，右边暂存念头。"},
       {linkPage:3,label:"暂停书签", image:photo("focus-web-paused.png"), caption:"回来时还能看到原步骤和给自己留下的那句话。"},
       {linkPage:6,label:"任务树与回看", image:photo("focus-web-tree.png"), caption:"从左侧展开分支，在右侧查看另一件事的步骤和书签。"},
@@ -82,14 +82,6 @@ export const entries: Record<ProjectId, Entry> = {
       {label:"作答反馈",image:photo("quiz2.webp"),caption:"这次选了 A。提交后能看到正确答案是 D，也能看到 A 漏掉了哪一层意思。"},
       {label:"练习首页",image:"./photos/beisen-quiz-home.png",caption:"从首页选一个模块，开始练题。",source:"北森刷题台 · 项目截图"},
       {label:"练习界面",image:"./photos/beisen-quiz-practice.png",caption:"答题时的练习界面。",source:"北森刷题台 · 项目截图"}
-    ]},
-  olist: {title:"Olist",status:"公开订单数据 · 离线分析",cover:photo("olist1.webp"),source:"Olist-analysis · 项目仓库原图",
-    process:["先按订单汇总明细，核对连表前后的订单数和成交额。","比较按时和延迟订单，再按送达天数细分。","调整已观测的订单差异，最后拆开履约环节，看先查哪里。"],
-    frames:[
-      {label:"按时和晚到",image:photo("olist1.webp"),caption:"按时送达的订单里，9.2% 收到差评。晚到的订单里，这个比例是 54.0%。"},
-      {label:"晚了几天",image:photo("olist2.webp"),caption:"提前一两天或当天送到的订单，差评率是 11.7%。晚到 1 至 3 天，就到了 32.2%。"},
-      {label:"匹配后再比",image:photo("olist3.webp"),caption:"把已知特征相近的订单放在一起比，估计差距还有 45.05 个百分点。数据里没记录的差异仍可能影响结果。"},
-      {label:"先查哪一段",image:photo("olist4.webp"),caption:"按项目的口径拆分超时量，运输段占 85.5%。如果接着查，我会先看运输线路。"}
     ]},
   aybot:{title:"AYBot",cover:"./photos/project-flat-v1/aybot.png",source:"AYBot · 毕业设计材料",frames:[
       {label:"工作流",image:"./photos/aybot-coze-workflow.jpg",caption:"在 Coze 里，把找资料和组织回答拆成不同的节点。"},

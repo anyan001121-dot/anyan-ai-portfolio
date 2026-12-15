@@ -1,4 +1,4 @@
-export type ProjectId = "focus" | "quiz" | "aybot" | "qar" | "ev" | "movie" | "olist" | "thesis" | "mood" | "video";
+export type ProjectId = "focus" | "quiz" | "aybot" | "qar" | "ev" | "movie" | "thesis" | "mood" | "video";
 
 export type Project = {
   id: ProjectId;
@@ -82,7 +82,7 @@ export const projects: Project[] = [
     year: "2026",
     title: "北森刷题台",
     brief: { role: "独立开发并上线", result: "727 道题分成三个模块。答完看解析，错题留着下次练。", method: "原生 JS · LocalStorage", why: "把反馈放回刚做的那道题，题干和解析可以对照着看" },
-    subtitle: "校招测评练习产品",
+    subtitle: "校招测评高频题库与错题闭环",
     tags: ["Vanilla JS", "LocalStorage", "Quiz UX", "GitHub Pages"],
     metric: "727",
     metricLabel: "道题 · 三大模块",
@@ -108,7 +108,7 @@ export const projects: Project[] = [
     year: "2024",
     title: "AYBot",
     brief: { role: "毕业设计，独立完成需求、知识库与工作流", result: "五个节点串起一次问答，回答用到了哪些资料，可以回头查。", method: "Coze · LangChain · RAG", why: "把找资料和组织答案拆开，出错时能分清是哪一步" },
-    subtitle: "RAG 知识检索助手",
+    subtitle: "透明可溯源的 RAG 知识助手",
     stage: "毕业设计原型 · 检索与回答质量待系统评估",
     contribution: "独立完成需求分析、知识库构建、Coze 工作流、Prompt 设计、外部信息接入与案例调试。",
     decision: {
@@ -177,7 +177,7 @@ export const projects: Project[] = [
     year: "2023",
     title: "新能源汽车与双碳",
     brief: { role: "团队项目：负责数据分析、建模框架与可视化", result: "项目获长三角二等奖。碳排放模型在历史样本上的 R² 为 0.973。", method: "GM(1,1) · 多元回归 · 岭回归", why: "把市场趋势和碳排放拆成两个问题分别回答" },
-    subtitle: "市场增长与双碳目标建模",
+    subtitle: "市场渗透率与碳减排路径建模（长三角二等奖）",
     stage: "数模竞赛 · 历史数据分析与趋势推演",
     contribution: "团队项目中负责 Python 数据分析、整体建模框架、代码实现及可视化，参与公开数据采集和口径统一。",
     decision: {
@@ -213,7 +213,7 @@ export const projects: Project[] = [
     year: "2026",
     title: "电影商业成功预测",
     brief: { role: "小组项目：负责清洗、建模、评价与 ROC 可视化", result: "随机森林的 AUC 是 0.769，SVM 的召回率是 45.5%。", method: "R · 7 类模型比较", why: "只用上映前信息，按决策成本选模型" },
-    subtitle: "IMDb 数据挖掘小组项目",
+    subtitle: "IMDb 多维特征数据挖掘",
     contribution: "小组项目中负责数据清洗、分层划分、决策树系列与 SVM 建模、评价指标、ROC 可视化及结果整合。",
     tags: ["R", "LDA", "SVM", "Random Forest", "kNN"],
     metric: "AUC .769",
@@ -229,56 +229,11 @@ export const projects: Project[] = [
     preview: "metric",
   },
   {
-    id: "olist",
-    year: "2026",
-    title: "Olist 履约质量分析",
-    brief: { role: "我整理了订单数据，分析送达时间和差评的关系，也做了下单时的预警模型", result: "按风险评分取前 10% 的订单，差评率是测试集平均值的 2.43 倍。", method: "DuckDB · PSM / IPW · LightGBM", why: "先把同一单里的商品加起来，再算成交额。直接连表会多算 4.57%" },
-    subtitle: "巴西电商履约与差评归因",
-    stage: "公开数据分析 · 运营建议待实际干预验证",
-    contribution: "我整理了九张表，分析订单晚到和差评的关系，再用下单时能知道的信息找出值得提前跟进的订单。",
-    decision: {
-      title: "一单有好几件商品，成交额该怎么算？",
-      detail: "直接把商品明细连到其他表，一笔金额可能出现好几次。我先把每单的商品金额和运费加起来，再关联评论和物流记录。这样每张订单只算一次。",
-      basis: "我用关联前后的订单数和金额核对了一遍，原来的成交额多算了 4.57%。",
-    },
-    evidence: {
-      summary: "在公开历史数据中找到履约排查方向，并给出离线预警结果。",
-      items: [
-        { label: "数据范围", text: "分析窗口为 2017 年 1 月至 2018 年 8 月，涉及 9 张表和约 9.8 万订单。各分析按有效字段筛选样本，不能混用整体订单与模型测试集的基线。" },
-        { label: "匹配估计", text: "控制 110 维已观测协变量后，PSM 估计 ATT 为 +45.05 个百分点。结果仍依赖混杂因素已被充分观测等假设，不作为随机实验结论。" },
-        { label: "环节拆分", text: "85.5% 指按项目基准拆分后，运输段占超时量的比例，不是运输方应承担的责任比例。" },
-        { label: "预警表现", text: "仅使用下单时可得特征，AUC 为 0.636；测试集分数最高的 10% 共 2,111 单，实际差评率 24.6%，为该测试集基线的 2.43 倍，覆盖 24.3% 的差评。" },
-      ],
-      next: "优先排查运输线路，再结合触达成本测试高风险订单干预。当前没有已实现的降差评或收入收益。",
-      links: [{ label: "分析口径与完整报告", url: "https://github.com/anyan001121-dot/olist-analysis#readme" }],
-    },
-    tags: ["DuckDB", "PSM/IPW", "因果推断", "LightGBM"],
-    metric: "2.43×",
-    metricLabel: "测试集 Top 10% 差评命中率 / 基线",
-    lead: "订单晚到几天，差评会多多少？我从订单、评论和物流记录里找线索。",
-    star: {
-      situation: "Olist 公开数据涉及 9 张表、约 9.8 万订单、11.2 万明细和 10 万条评论。客户标识、同日多单和一对多关联会改变复购与 GMV 口径，需要先确认统计对象。",
-      task: "围绕样本中 13.7% 的差评率，检查延迟与差评的关系，并判断应优先排查哪些履约环节、哪些订单适合提前干预。",
-      action: "用 DuckDB 统一订单粒度，修正一对多 JOIN 带来的 GMV 高估 4.57%，并采用跨日复购口径。比较延迟与按时订单，使用 PSM、IPW 和回归调整检查可观测特征的影响；再拆分运输与备货超时，构建仅使用下单时可得特征的 LightGBM 模型。",
-      result: "拆开履约环节后，我会先查运输线路。预警模型在测试集里挑出的前 10% 订单中，24.6% 后来收到差评，是测试集平均差评率的 2.43 倍。提前跟进这些订单有没有用，还要在线上试。",
-    },
-    steps: [
-      { label: "确认统计对象", description: "先区分订单、客户和商品明细，检查 9 张表的键和关联关系。" },
-      { label: "修正口径", description: "使用 customer_unique_id 识别跨订单客户，采用跨日复购口径，并先聚合再关联以修正 GMV 高估 4.57%。同日多单未逐笔认定为拆单。" },
-      { label: "比较与调整", description: "匹配 110 维已观测协变量后，SMD 全部 < 0.045，ATT 估计为 +45.05 个百分点；仍需考虑未观测混杂。" },
-    ],
-    tone: "steel",
-    preview: "metric",
-    url: "https://github.com/anyan001121-dot/olist-analysis",
-    liveUrl: "https://claude.ai/artifact/BHLyhhHL68UPTpoqz7vkge",
-    linkLabel: "查看分析报告",
-  },
-  {
     id: "thesis",
     year: "2026",
     title: "血糖与 HDL 关联因素",
     brief: { role: "硕士论文，独立完成分析、写作与答辩", result: "N = 3,808：BMI 每增 1 kg/m²，血糖约升 1.2%、HDL 约降 1.4%", method: "HC3 · GAM · Lasso · BMA", why: "单个位点的证据有限，论文里我多写了 BMI 等结果更稳定的因素" },
-    subtitle: "统计学硕士论文",
+    subtitle: "统计学硕士论文 · 临床代谢数据推断",
     contribution: "独立完成数据处理、探索分析、统计建模、稳健性检查、英文论文及答辩。",
     tags: ["HC3", "GAM", "Lasso", "BMA"],
     metric: "N 3,808",
@@ -303,7 +258,7 @@ export const projects: Project[] = [
     year: "2026",
     title: "心情日记",
     brief: { role: "提出产品方向，设计图鉴、随机事件与回看思路", result: "点一下就能记心情。过几天回来，可以翻日记，也可以看看花园。", method: "JavaScript · Web Audio · LLM", why: "我把选心情放在最前面，想写字的时候再写" },
-    subtitle: "轻量情绪记录与日常关怀",
+    subtitle: "低摩擦情绪记录与日常关怀",
     stage: "已上线 · 长期记录的 API 关联分析规划中",
     contribution: "提出轻量记录与低落关怀的产品方向，设计植物图鉴、随机事件和长期回看思路。",
     decision: {

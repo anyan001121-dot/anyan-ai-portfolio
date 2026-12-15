@@ -106,7 +106,7 @@ export default function SkillExhibit({ projects, onOpen }: { projects: Project[]
 
   return <section className="skill-exhibit" id="skills" aria-labelledby="ex-title">
     <header className="ex-heading">
-      <div><span className="ex-kicker">PROJECT NOTES</span><h3 id="ex-title">能力与作品<span className="work-title-dot">.</span></h3><p>选一个方向，看看我具体做了什么。</p></div>
+      <div><span className="ex-kicker">04 / PROJECT NOTES</span><h3 id="ex-title">能力与作品<span className="work-title-dot">.</span></h3><p>切换一个切面，看看我如何把“想法”拆解成“落地”。</p></div>
       <img ref={host} src="./photos/portrait-cartoon-simple.webp" width="102" height="110" alt="" loading="lazy" />
     </header>
     <div className="ex-stage" ref={body}>
@@ -144,15 +144,14 @@ export default function SkillExhibit({ projects, onOpen }: { projects: Project[]
       </div>
     </div>
     <div className="ex-work">
-      <div className="ex-work-copy"><small className="ex-kicker">{group.name} / 我的工作</small><h4>{item.title}</h4>
-        <p>{worksFor(skill)[project]}</p><small className="ex-status">{item.status}</small></div>
+      <div className="ex-work-copy"><h4>{group.name} · {item.title}</h4>
+        <p>{worksFor(skill)[project]?.split(/(“单点锁定”)/).map((text,i)=>text==="“单点锁定”"?<strong key={i}>{text}</strong>:text)}</p><small className="ex-status">{item.status}</small></div>
       <div className="ex-methods"><small className="ex-kicker">用到的方法</small><p>{record.brief.method}</p>
         <button type="button" onClick={() => onOpen(index)}>看完整项目 ↗</button>
-        {(record.liveUrl || record.url) && <a href={project === "olist" ? record.url : record.liveUrl || record.url} target="_blank" rel="noreferrer">
-          {project === "olist" ? "看原始分析" : record.liveUrl ? "打开应用" : "看源码"} ↗</a>}</div>
+        {(record.liveUrl || record.url) && <a href={record.liveUrl || record.url} target="_blank" rel="noreferrer">
+          {record.liveUrl ? "打开应用" : "看源码"} ↗</a>}</div>
     </div>
     <ProjectMaterials project={record} frame={frame} onSelect={n => select({...choice, frame:n})} />
-    {project === "olist" && <div className="ex-sql"><small className="ex-kicker">先按订单算金额 · SQL 摘编</small><pre><code>{"SELECT order_id, SUM(price + freight_value) AS order_amount\nFROM ods_order_items GROUP BY order_id;"}</code></pre></div>}
     <details className="ex-process" key={skill + project}><summary>我怎么做的</summary><ol>{item.process.map(step => <li key={step}>{step}</li>)}</ol></details>
     <span className="sr-only" role="status">{group.name}，{item.title}{plate ? "，" + plate.label : ""}。</span>
   </section>;

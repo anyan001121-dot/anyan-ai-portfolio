@@ -107,8 +107,10 @@ export default function ImpactHero({guideOut}:{guideOut:boolean}) {
       <div className="ay-type">
         <p className="ay-greet">嗨，我是<svg width="42" height="36" viewBox="0 0 42 36" aria-hidden="true"><path d="M6 22 5 6M16 23 25 7M22 30 38 25" stroke="#f36a38" strokeWidth="4.5" strokeLinecap="round"/></svg></p>
         <h1 aria-label="安颜 Yan An">安颜<Signature/></h1>
+        <p className="ay-line">用统计学的尺子丈量不确定性，<br/>用 AI 把直觉变成工具。</p>
+        <p className="ay-profile">格拉斯哥大学统计学硕士（2027 届）<span> · </span><span>关注 AI Agent 工作流与数据驱动决策</span></p>
         <div className="ay-actions">
-          <a href="#work" className="ay-work">看我的作品 <Arrow/></a>
+          <a href="#work" className="ay-work">进入展映 <Arrow/></a>
           {!reduced&&<button type="button" className="ay-replay" onClick={replay} disabled={mode==="loading"}>
             <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{running?<path d="M6 6l9 6-9 6zM18 6v12"/>:<path d="M4 11a8 8 0 1 1 1.8 6M4 5v6h6"/>}</svg>{running?"跳过开场":"重播开场"}</button>}
         </div>
@@ -140,13 +142,14 @@ export default function ImpactHero({guideOut}:{guideOut:boolean}) {
           </button>
           <button type="button" aria-label="下一频道" onClick={()=>choose(index+1)}><Arrow/></button>
         </div>
+        <p className="ay-catalogue">AI &amp; DATA ARCHIVE · {projects.length} 部关于观察、验证与创造的切片</p>
       </div>
     </div>
     <button className="ay-latest" type="button" onClick={()=>{stop();open("video");}}>
-      <span className="ay-feature"><i/>最新项目</span>
+      <span className="ay-feature"><i/>ON SCREEN NOW</span>
       <strong>Video Evidence Agent</strong>
       <span className="ay-sound" aria-hidden="true">{Array.from({length:53},(_,i)=><i key={i} style={{height:Math.round(4+31*Math.abs(Math.sin(.22*i)*Math.cos(.73*i)))}}/>)}</span>
-      <span className="ay-question">AI 总结里的这句话，视频里真的说过吗？</span>
+      <span className="ay-question">让大模型的每一句回答，都能在时间轴上找到原声。</span>
       <span className="ay-test">试试溯源 <Arrow/></span>
     </button>
   </section>;

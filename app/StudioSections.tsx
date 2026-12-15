@@ -3,6 +3,7 @@
 import { useEffect, useRef, useState, type CSSProperties, type PointerEvent } from "react";
 import { projects as catalog, type Project, type ProjectId } from "./projects";
 import VideoDemo from "./VideoDemo";
+import { exhibitCopy } from "./exhibitCopy";
 import ExhibitArt from "./ProjectArtwork";
 import ProjectMaterials from "./ProjectMaterials";
 import { entries } from "./skillMap";
@@ -12,7 +13,8 @@ import { FlipText, GlasgowClock, Odometer } from "./Evidence";
 type Group = "all" | "ai" | "data";
 const indices = (...ids: ProjectId[]) => ids.map(id=>catalog.findIndex(project=>project.id===id));
 const productOrder = indices("video","focus","mood","aybot","quiz");
-const dataOrder = indices("olist","qar","ev","thesis","movie");
+const dataOrder = indices("qar","ev","thesis","movie");
+const archiveOrder = indices("mood","aybot","quiz","ev","thesis","movie");
 const chapterNames = ["问题从哪里来", "我想解决什么", "我是怎么做的", "最后得到了什么"];
 const chapterKeys = ["situation", "task", "action", "result"] as const;
 const mono = (n: number) => String(n).padStart(2, "0");
@@ -52,7 +54,7 @@ function resetExhibit(e: PointerEvent<HTMLButtonElement>) {
 function IndexPreview({ project }: { project: Project }) {
   return <div className={`index-preview preview-${project.preview}`} key={project.title} aria-hidden="true">
     <div className="index-preview-art">
-      {project.preview === 'aybot' ? <img src="./photos/project-flat-v1/aybot.png" alt="" loading="lazy"/> : project.preview === 'quiz' ? <img className="index-screen" src="./photos/beisen-quiz-home.png" alt="" loading="lazy"/> : <div className="index-signal"><i/><i/><i/><strong>{project.metric}</strong><span>{project.metricLabel}</span></div>}
+      {project.id === 'mood' ? <img src="./photos/mood-diary/garden.webp" alt="" loading="lazy"/> : project.preview === 'aybot' ? <img src="./photos/project-flat-v1/aybot.png" alt="" loading="lazy"/> : project.preview === 'quiz' ? <img className="index-screen" src="./photos/beisen-quiz-home.png" alt="" loading="lazy"/> : <div className="index-signal"><i/><i/><i/><strong>{project.metric}</strong><span>{project.metricLabel}</span></div>}
     </div>
     <div className="index-preview-note"><span>{project.year} / {project.award ? 'AWARDED' : 'PROJECT'}</span><p>{project.lead}</p></div>
   </div>;
@@ -130,7 +132,7 @@ function CaseFile({ project, onClose, onCursorHostChange }: { project: Project |
 
 export function WorkGallery({ projects, group, onGroupChange, surprise, onCursorHostChange }: { projects: Project[]; group: Group; onGroupChange: (g: Group) => void; surprise: number; onCursorHostChange: (host: HTMLDialogElement | null) => void }) {
   const [selected, setSelected] = useState<number | null>(null);
-  const [preview, setPreview] = useState<number>(2);
+  const [preview, setPreview] = useState<number>(productOrder[2]);
   const floor = useExhibitEntrance(group);
   const [seen, setSeen] = useState<number[]>([]);
   const lastSurprise = useRef(0);
@@ -150,21 +152,55 @@ export function WorkGallery({ projects, group, onGroupChange, surprise, onCursor
     if (!surprise || lastSurprise.current === surprise) return;
     lastSurprise.current = surprise;
     const choices = [...productOrder, ...dataOrder];
-    const next = choices[((surprise - 1) * 3) % choices.length];
+    const next = choices[((surprise - 1) * 5) % choices.length];
     setSelected(next); setSeen(s => s.includes(next) ? s : [...s, next]);
   }, [surprise]);
   const ordered = group === "ai" ? productOrder : group === "data" ? dataOrder : [...productOrder,...dataOrder];
-  const featured = group === "all" ? [...productOrder.slice(0,2),...dataOrder.slice(0,2)] : ordered.slice(0,2);
-  const archive = ordered.filter(index=>!featured.includes(index));
+  const featured = indices("video","focus","qar").filter(index=>ordered.includes(index));
+  const archive = archiveOrder.filter(index=>ordered.includes(index));
   const activePreview = archive.includes(preview) ? preview : archive[0];
   return <section className="workshop" id="work" aria-labelledby="work-title">
     <div className="studio-section-top"><span>02 / SELECTED WORK</span><span>2023 / 2026</span></div>
-    <div className="workshop-heading"><h2 id="work-title">做过的项目<span className="work-title-dot">.</span></h2><div className="workshop-intro"><p>AI 产品 · 数据研究</p><span className="explore-count">{mono(projects.length)} PROJECTS</span></div></div>
+    <div className="workshop-heading"><h2 id="work-title">做过的项目<span className="work-title-dot">.</span></h2><div className="workshop-intro"><p>AI 产品 · 数据研究<span className="explore-count">（{mono(projects.length)} PROJECTS）</span></p></div></div>
     <div className="workshop-controls"><div className="exhibit-filters" aria-label="筛选作品">{([['all','全部作品'],['ai','AI 与产品'],['data','数据与研究']] as const).map(([key, label]) => <button type="button" key={key} aria-pressed={group === key} onClick={() => onGroupChange(key)}>{label}<span>{mono(key === "all" ? projects.length : key === "ai" ? productOrder.length : dataOrder.length)}</span></button>)}</div><span>查看项目 ↗</span></div>
     <div ref={floor} className={`exhibit-floor floor-${group}`} key={group}>
-      {featured.map((index, position) => { const p = projects[index]; return <button type="button" className={`exhibit exhibit-${p.tone} exhibit-position-${position}`} key={p.title} onPointerMove={moveExhibit} onPointerLeave={resetExhibit} onClick={() => open(index)} aria-label={`打开项目：${p.title}`}><div className="exhibit-topline"><span>{productOrder.includes(index) ? 'AI / PRODUCT' : 'DATA / RESEARCH'}</span><span>{p.year} ↗</span></div><ExhibitArt project={p}/><div className="exhibit-caption"><div><small>{p.award ? "获奖项目" : p.liveUrl ? "已上线" : p.id==="video"?"可运行后端":p.id==="olist"?"离线分析":"产品原型"}</small><h3>{p.title}</h3><p>{p.brief.result}</p></div><span className="exhibit-open">↗</span></div>{seen.includes(index) && <span className="seen-mark">已翻阅 ✓</span>}</button>; })}
+      {featured.map(index => {
+        const p=projects[index], copy=exhibitCopy[p.id];
+        return <article className={"feature-story story-"+p.id} key={p.id}>
+          <button type="button" className={"exhibit exhibit-"+p.tone} onPointerMove={moveExhibit} onPointerLeave={resetExhibit}
+            onClick={()=>open(index)} aria-label={"打开项目："+p.title}>
+            <span className="exhibit-topline"><span>{productOrder.includes(index) ? 'AI / PRODUCT' : 'DATA / RESEARCH'} · {p.year}</span><span>{copy.status}</span></span>
+            <ExhibitArt project={p}/>
+            {seen.includes(index) && <span className="seen-mark">已翻阅 ✓</span>}
+          </button>
+          <div className="feature-text">
+            <h3><button type="button" onClick={()=>open(index)}>{p.title}</button></h3>
+            {copy.hook && <h4>{copy.hook}</h4>}
+            <p>{copy.description}</p>
+            {p.liveUrl ? <a className="feature-action" href={p.liveUrl} target="_blank" rel="noreferrer">{copy.action} ↗</a>
+              : <button className="feature-action" type="button" onClick={()=>open(index)}>{copy.action} ↗</button>}
+          </div>
+        </article>;
+      })}
     </div>
-    <div className="archive-shelf"><div className="archive-intro"><span>PROJECT INDEX</span><h3>更多项目</h3><IndexPreview project={projects[activePreview]}/></div><div className="archive-files">{archive.map((index, i) => { const p=projects[index]; return <button type="button" className={`archive-file file-${productOrder.includes(index) ? "product" : "data"}${activePreview === index ? " is-previewing" : ""}`} key={p.title} onPointerEnter={() => setPreview(index)} onFocus={() => setPreview(index)} onClick={() => open(index)} style={{'--file-i':i} as CSSProperties}><span className="file-tab">{productOrder.includes(index) ? 'BUILD' : 'RESEARCH'} / {mono(i+1)}</span><span className="file-content"><span><small>{p.year}{p.award ? ' · 获奖项目' : ''}</small><strong>{p.title}</strong><span>{p.subtitle}</span><span className="brief-result">{p.brief.result}</span></span><b>{seen.includes(index) ? '✓' : '↗'}</b></span></button>; })}</div></div>
+    <div className="archive-shelf">
+      <div className="archive-intro">
+        <span>03 / PROJECT INDEX</span>
+        <h3>更多项目 · ARCHIVE</h3>
+        <IndexPreview project={projects[activePreview]}/>
+      </div>
+      <div className="archive-files">{archive.map(index => {
+        const p=projects[index], isProduct=productOrder.includes(index);
+        return <button type="button" className={"archive-file file-"+(isProduct?"product":"data")+(activePreview===index?" is-previewing":"")}
+          key={p.id} onPointerEnter={()=>setPreview(index)} onFocus={()=>setPreview(index)} onClick={()=>open(index)}>
+          <span className="file-tab">{isProduct?'BUILD':'RESEARCH'} / {mono(archiveOrder.indexOf(index)+1)} · {p.year}</span>
+          <span className="file-content"><span><strong>{p.title}</strong><span>{p.subtitle}</span>
+            <span className="brief-result">{exhibitCopy[p.id].description}</span></span>
+            <b aria-hidden="true">{seen.includes(index)?'✓':'↗'}</b>
+          </span>
+        </button>;
+      })}</div>
+    </div>
     <SkillExhibit projects={projects} onOpen={open} />
     <CaseFile project={selected === null ? null : projects[selected]} onClose={() => setSelected(null)} onCursorHostChange={onCursorHostChange}/>
   </section>;
@@ -195,14 +231,22 @@ export function PhotoDesk(){
  };
  const endSwipe=(e:PointerEvent<HTMLButtonElement>)=>{const d=swipe.current;if(d.id!==e.pointerId)return;d.id=-1;if(Math.abs(d.dx)>60)select(photo+(d.dx<0?1:-1));resetPhotoMotion();if(e.currentTarget.hasPointerCapture(e.pointerId))e.currentTarget.releasePointerCapture(e.pointerId);};
  const current=photos[photo];
- const interests=[{key:'debate',title:'辩论',symbol:'“ ”',text:'曾任学院辩论队队长，带领 10 余人团队、统筹百人规模赛事。辩论让我习惯先听清分歧，再整理证据，把想法讲明白。',detail:'2022 校争鸣杯全程最佳辩手'}, {key:'music',title:'摇滚',symbol:'↯',text:'喜欢摇滚的直白和张力。Blur 的 Tender 温柔，但不软弱。',detail:'ON REPEAT / TENDER · BLUR'}, {key:'game',title:'游戏',symbol:'✥',text:'主机、掌机、手游都玩。比起通关数量，更喜欢琢磨故事怎么讲、系统怎么设计。',detail:'PLAYER MODE / ALWAYS CURIOUS'}, {key:'art',title:'艺术',symbol:'✳',text:'喜欢高迪自由的曲线，也喜欢高更大胆的色彩。会留意不同创作者如何用自己的方式理解世界。',detail:'LOOK CLOSELY / THINK FREELY'}];
+ const interests=[{key:'debate',title:'辩论',symbol:'“ ”',detail:'2022 校“争鸣杯”全程最佳辩手 · 学院辩论队队长',text:<>曾带领 10 余人团队、统筹百人级辩论赛事。辩论教给我最受用的底层能力，也是我后来做数据与产品的起点：<strong>先听清分歧究竟在哪里，再搭建严密的证据链，把复杂的事情讲明白。</strong></>}, {key:'music',title:'摇滚',symbol:'↯',text:'喜欢摇滚的直白和张力。Blur 的 Tender 温柔，但不软弱。',detail:'ON REPEAT / TENDER · BLUR'}, {key:'game',title:'游戏',symbol:'✥',text:'主机、掌机、手游都玩。比起通关数量，更喜欢琢磨故事怎么讲、系统怎么设计。',detail:'PLAYER MODE / ALWAYS CURIOUS'}, {key:'art',title:'艺术',symbol:'✳',text:'喜欢高迪自由的曲线，也喜欢高更大胆的色彩。会留意不同创作者如何用自己的方式理解世界。',detail:'LOOK CLOSELY / THINK FREELY'}];
+ useEffect(()=>{
+   function update(event:Event){
+     const key=(event as CustomEvent<string>).detail;
+     if(key==='debate'||key==='game')setInterest(key);
+   }
+   window.addEventListener("show-interest",update);
+   return ()=>window.removeEventListener("show-interest",update);
+ },[]);
  const selected=interests.find(i=>i.key===interest)!;
- return <section id="about" className="photo-desk" aria-labelledby="offscreen-title"><div className="studio-section-top"><span>03 / OFF SCREEN</span></div><div className="photo-layout"><div className="photo-intro"><h2 id="offscreen-title">屏幕之外<span className="work-title-dot">.</span></h2><p>旅行、拍照，偶尔辩论。</p><span className="photo-handnote">拖动换一张 · 点击看背面</span></div><div className="photo-stack-wrap" id="offscreen-gallery"><div className="photo-stack" role="group" aria-label="旅行照片浏览"><div className="photo-underprint"><img src={`./photos/${photos[(photo+1)%photos.length].src}`} alt="" loading="lazy"/></div><div className="photo-motion" ref={photoMotion}><button type="button" className={`photo-print${flipped?' is-flipped':''}`} onKeyDown={e=>{if(e.key==='ArrowLeft'){e.preventDefault();select(photo-1);}if(e.key==='ArrowRight'){e.preventDefault();select(photo+1);}}} onPointerDown={startSwipe} onPointerMove={moveSwipe} onPointerUp={endSwipe} onPointerCancel={()=>{swipe.current.id=-1;swipe.current.moved=true;resetPhotoMotion();}} onLostPointerCapture={()=>{swipe.current.id=-1;resetPhotoMotion();}} onClick={e=>{if(e.detail!==0 && swipe.current.moved){swipe.current.moved=false;return;}setFlipped(!flipped);}} aria-label={flipped?'查看照片正面':'翻看照片背面的笔记'} aria-pressed={flipped}><span className="photo-front" aria-hidden={flipped}><img draggable={false} src={`./photos/${current.src}`} alt={current.title} loading="lazy"/><span><b>{current.place}</b><small>{mono(photo+1)} / 05</small></span></span><span className="photo-back" aria-hidden={!flipped}><small>A NOTE FROM THE OTHER SIDE</small><strong>{current.title}</strong><span>{current.note}</span><em>安颜 / travel notes</em></span></button></div><span className="photo-tape" aria-hidden="true"/></div><div className="photo-controls"><button type="button" onClick={()=>select(photo-1)} aria-label="上一张旅行照片">←</button><span aria-live="polite">{current.place}</span><button type="button" onClick={()=>select(photo+1)} aria-label="下一张旅行照片">→</button></div><div className="photo-contact-sheet" aria-label="选择旅行照片">{photos.map((p,i)=><button type="button" key={p.src} aria-label={`查看照片：${p.place}`} aria-pressed={photo===i} onClick={()=>select(i)}><img src={`./photos/${p.src}`} alt="" loading="lazy"/><span>{mono(i+1)}</span></button>)}</div></div></div>
+ return <section id="about" className="photo-desk" aria-labelledby="offscreen-title"><div className="studio-section-top"><span>05 / OFF SCREEN</span></div><div className="photo-layout"><div className="photo-intro"><h2 id="offscreen-title">屏幕之外<span className="work-title-dot">.</span></h2><p>旅行、按快门，偶尔在辩论场上交锋。</p><span className="photo-handnote">拖动翻看底片 · 点击背面看故事</span></div><div className="photo-stack-wrap" id="offscreen-gallery"><div className="photo-stack" role="group" aria-label="旅行照片浏览"><div className="photo-underprint"><img src={`./photos/${photos[(photo+1)%photos.length].src}`} alt="" loading="lazy"/></div><div className="photo-motion" ref={photoMotion}><button type="button" className={`photo-print${flipped?' is-flipped':''}`} onKeyDown={e=>{if(e.key==='ArrowLeft'){e.preventDefault();select(photo-1);}if(e.key==='ArrowRight'){e.preventDefault();select(photo+1);}}} onPointerDown={startSwipe} onPointerMove={moveSwipe} onPointerUp={endSwipe} onPointerCancel={()=>{swipe.current.id=-1;swipe.current.moved=true;resetPhotoMotion();}} onLostPointerCapture={()=>{swipe.current.id=-1;resetPhotoMotion();}} onClick={e=>{if(e.detail!==0 && swipe.current.moved){swipe.current.moved=false;return;}setFlipped(!flipped);}} aria-label={flipped?'查看照片正面':'翻看照片背面的笔记'} aria-pressed={flipped}><span className="photo-front" aria-hidden={flipped}><img draggable={false} src={`./photos/${current.src}`} alt={current.title} loading="lazy"/><span><b>{current.place}</b><small>{mono(photo+1)} / 05</small></span></span><span className="photo-back" aria-hidden={!flipped}><small>A NOTE FROM THE OTHER SIDE</small><strong>{current.title}</strong><span>{current.note}</span><em>安颜 / travel notes</em></span></button></div><span className="photo-tape" aria-hidden="true"/></div><div className="photo-controls"><button type="button" onClick={()=>select(photo-1)} aria-label="上一张旅行照片">←</button><span aria-live="polite">{current.place}</span><button type="button" onClick={()=>select(photo+1)} aria-label="下一张旅行照片">→</button></div><div className="photo-contact-sheet" aria-label="选择旅行照片">{photos.map((p,i)=><button type="button" key={p.src} aria-label={`查看照片：${p.place}`} aria-pressed={photo===i} onClick={()=>select(i)}><img src={`./photos/${p.src}`} alt="" loading="lazy"/><span>{mono(i+1)}</span></button>)}</div></div></div>
  <div className="pocket-notes" id="interest-debate"><div className="pocket-heading"><span>A FEW FAVOURITES</span><h3>平时喜欢</h3></div><div className="interest-switches" aria-label="选择兴趣">{interests.map(i=><button type="button" key={i.key} aria-pressed={interest===i.key} onClick={()=>setInterest(i.key)}><span>{i.symbol}</span>{i.title}</button>)}</div><div className="interest-note" key={interest}><small>{selected.detail}</small><p>{selected.text}</p>{interest==='music'&&<a href="https://open.spotify.com/search/Blur%20Tender" target="_blank" rel="noreferrer">去听这首歌 ↗</a>}</div></div>
- <footer className="studio-footer" id="contact"><div><span>GET IN TOUCH</span><h2>聊聊下一件事<span className="work-title-dot">.</span></h2></div><div className="footer-contact"><a href="mailto:anyan001121@gmail.com">来聊聊 <span>↗</span></a><button type="button" className="footer-copy" onClick={async()=>{try{await navigator.clipboard.writeText('anyan001121@gmail.com');setCopied(true);if(copyTimer.current)clearTimeout(copyTimer.current);copyTimer.current=setTimeout(()=>setCopied(false),2500);}catch{window.location.href='mailto:anyan001121@gmail.com';}}} aria-label="复制邮箱 anyan001121@gmail.com"><FlipText text={copied?'已复制到剪贴板 ✓':'anyan001121@gmail.com'}/><span aria-hidden="true">{copied?'':'⧉'}</span></button><span role="status" className="sr-only">{copied?'邮箱已复制':''}</span><div className="footer-links"><a href="https://github.com/anyan001121-dot" target="_blank" rel="noreferrer">GitHub <span>↗</span></a><a href="mailto:anyan001121@gmail.com?subject=%E7%AE%80%E5%8E%86%E7%B4%A2%E5%8F%96">简历 · 邮件索取 <span>↗</span></a></div></div><div className="footer-status"><span><strong>2026 秋招进行中</strong> · 数据分析 / AI 产品</span><span>格拉斯哥大学统计学硕士 · 2027 年 1 月毕业</span><GlasgowClock/></div><div className="footer-bottom"><span>© 2026 安颜</span><a href="#top">回到顶部 ↑</a></div></footer></section>;
+ <footer className="studio-footer" id="contact"><div><span>GET IN TOUCH</span><h2>一起定义下一件<br/>有意思的事<span className="work-title-dot">.</span></h2></div><div className="footer-contact"><a href="mailto:anyan001121@gmail.com">给我写信 <span>↗</span></a><button type="button" className="footer-copy" onClick={async()=>{try{await navigator.clipboard.writeText('anyan001121@gmail.com');setCopied(true);if(copyTimer.current)clearTimeout(copyTimer.current);copyTimer.current=setTimeout(()=>setCopied(false),2500);}catch{window.location.href='mailto:anyan001121@gmail.com';}}} aria-label="复制邮箱 anyan001121@gmail.com"><FlipText text={copied?'已复制到剪贴板 ✓':'anyan001121@gmail.com'}/><span aria-hidden="true">{copied?'':'⧉'}</span></button><span role="status" className="sr-only">{copied?'邮箱已复制':''}</span><div className="footer-links"><a href="https://github.com/anyan001121-dot" target="_blank" rel="noreferrer">GitHub <span>↗</span></a><a href="mailto:anyan001121@gmail.com?subject=%E7%AE%80%E5%8E%86%E7%B4%A2%E5%8F%96">简历 · 邮件索取 <span>↗</span></a></div></div><div className="footer-status"><span><i className="job-light" aria-hidden="true"/><strong>2026 秋招进行中</strong> · 意向：<span>AI 产品经理 / 数据分析 / 业务运营 / 数据运营</span></span><span>格拉斯哥大学统计学硕士 · 2027 年 1 月毕业</span><GlasgowClock/></div><div className="footer-bottom"><span>© 2026 安颜</span><a href="#top">回到顶部 ↑</a></div></footer></section>;
 }
 
-const guideStops=[{id:'top',name:'首页',pose:'stand',text:'欢迎来我的工作室。点一下小安，让我带你逛逛。'},{id:'work',name:'项目',pose:'present',text:'点击项目查看详情，也可以让我帮你挑一个。'},{id:'self',name:'关于我',pose:'peek',text:'这些词拼起来是一个“我”。试试把它们打散，再找回喜欢的关键词。'},{id:'about',name:'屏幕之外',pose:'camera',text:'照片背面藏着一句笔记。点击翻面，左右切换，一起去散步。'}];
+const guideStops=[{id:'top',name:'首页',pose:'stand',text:'欢迎来我的工作室。点一下小安，让我带你逛逛。'},{id:'work',name:'项目',pose:'present',text:'点击项目查看详情，也可以让我帮你挑一个。'},{id:'self',name:'关于我',pose:'peek',text:'点一下“我”，看看四组关键词。选中喜欢的主题，就能找到相关作品或故事。'},{id:'about',name:'屏幕之外',pose:'camera',text:'照片背面藏着一句笔记。点击翻面，左右切换，一起去散步。'}];
 export function StudioGuide({section,hidden,onSurprise}:{section:string;hidden:boolean;onSurprise:()=>void}){
  const [open,setOpen]=useState(false);const [pose,setPose]=useState<string|null>(null);const [minimized,setMinimized]=useState(false);const [position,setPosition]=useState({x:0,y:0});
  const [visits,setVisits]=useState<string[]>([]);const host=useRef<HTMLDivElement>(null);const avatar=useRef<HTMLButtonElement>(null);const timer=useRef<ReturnType<typeof setTimeout>|null>(null);const drag=useRef({active:false,moved:false,x:0,y:0,startX:0,startY:0});
@@ -237,7 +281,11 @@ export function StudioGuide({section,hidden,onSurprise}:{section:string;hidden:b
  useEffect(()=>{if(!open)return;const key=(e:KeyboardEvent)=>{if(e.key==='Escape'){setOpen(false);avatar.current?.focus();}};const outside=(e:globalThis.PointerEvent)=>{if(!host.current?.contains(e.target as Node))setOpen(false);};document.addEventListener('keydown',key);document.addEventListener('pointerdown',outside);return()=>{document.removeEventListener('keydown',key);document.removeEventListener('pointerdown',outside);};},[open]);
  useEffect(()=>{const reset=()=>setPosition({x:0,y:0});window.addEventListener('resize',reset);return()=>window.removeEventListener('resize',reset);},[]);
  const react=()=>{setPose('jump');if(timer.current)clearTimeout(timer.current);timer.current=setTimeout(()=>setPose(null),800);};
- const move=(e:PointerEvent<HTMLButtonElement>)=>{if(!drag.current.active)return;const d=drag.current;const dx=e.clientX-d.startX,dy=e.clientY-d.startY;if(Math.abs(dx)+Math.abs(dy)>8)d.moved=true;if(d.moved){setOpen(false);setPosition({x:Math.min(8,Math.max(-window.innerWidth+130,d.x+dx)),y:Math.min(0,Math.max(-window.innerHeight+185,d.y+dy))});}};
+ const move=(e:PointerEvent<HTMLButtonElement>)=>{if(!drag.current.active)return;const d=drag.current;const dx=e.clientX-d.startX,dy=e.clientY-d.startY;if(Math.abs(dx)+Math.abs(dy)>8)d.moved=true;if(d.moved){setOpen(false);
+    const el=host.current!;
+    const x=Math.min(innerWidth-el.offsetLeft-el.offsetWidth-5,Math.max(5-el.offsetLeft,d.x+dx));
+    const y=Math.min(innerHeight-el.offsetTop-el.offsetHeight-5,Math.max(5-el.offsetTop,d.y+dy));
+    setPosition({x,y});}};
  if(hidden)return null;
  return <div ref={host} className={`studio-guide${open?' menu-open':''}${minimized?' is-mini':''}`} style={{'--host-x':`${position.x}px`,'--host-y':`${position.y}px`} as CSSProperties}>
  {open&&<div className="host-menu" id="host-menu" role="region" aria-label="小安的带路菜单"><div className="host-menu-title"><span>小安 / YOUR LITTLE GUIDE</span><button type="button" onClick={()=>setOpen(false)} aria-label="关闭带路菜单">×</button></div><p>{current.text}</p><div className="host-destinations">{guideStops.slice(1).map(s=><button type="button" key={s.id} onClick={()=>{setOpen(false);document.getElementById(s.id)?.scrollIntoView({behavior:window.matchMedia('(prefers-reduced-motion: reduce)').matches?'auto':'smooth'});}}><span>{s.name}</span><small>{visits.includes(s.id)?'✓':'↗'}</small></button>)}</div><div className="host-actions"><button type="button" onClick={()=>{setOpen(false);onSurprise();}}>帮我挑个项目 ↗</button><button type="button" onClick={react}>击个掌 ✧</button></div><button className="host-minimize" type="button" onClick={()=>{setMinimized(true);setOpen(false);setPosition({x:0,y:0});}}>收起小安 ↘</button></div>}
