@@ -107,8 +107,6 @@ export default function ImpactHero({guideOut}:{guideOut:boolean}) {
       <div className="ay-type">
         <p className="ay-greet">嗨，我是<svg width="42" height="36" viewBox="0 0 42 36" aria-hidden="true"><path d="M6 22 5 6M16 23 25 7M22 30 38 25" stroke="#f36a38" strokeWidth="4.5" strokeLinecap="round"/></svg></p>
         <h1 aria-label="安颜 Yan An">安颜<Signature/></h1>
-        <p className="ay-line">用统计学的尺子丈量不确定性，<br/>用 AI 把直觉变成工具。</p>
-        <p className="ay-profile">格拉斯哥大学统计学硕士（2027 届）<span> · </span><span>关注 AI Agent 工作流与数据驱动决策</span></p>
         <div className="ay-actions">
           <a href="#work" className="ay-work">进入展映 <Arrow/></a>
           {!reduced&&<button type="button" className="ay-replay" onClick={replay} disabled={mode==="loading"}>
